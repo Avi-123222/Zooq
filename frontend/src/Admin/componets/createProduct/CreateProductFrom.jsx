@@ -1,0 +1,332 @@
+import { useState } from "react";
+import { Typography } from "@mui/material";
+import {
+    Grid,
+    TextField,
+    Button,
+    FormControl,
+    InputLabel,
+    Select,
+    MenuItem,
+} from "@mui/material";
+import { Fragment } from "react";
+import { useDispatch } from "react-redux";
+import { createProduct } from "../../../Redux/Customers/Product/Action";
+
+import { toast, ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
+import {
+    topLavelCategory,
+    secondLavelCategory,
+    womenThirdLavelAccessoriesCategory,
+    womenThirdLavelClothingCategory,
+    womenThirdLavelBrandsCategory,
+    menThirdLavelAccessoriesCategory,
+    menThirdLavelClothingCategory,
+    menThirdLavelBrandsCategory,
+} from "./ProductCaterogy";
+
+const initialSizes = [
+    { name: "S", quantity: "" },
+    { name: "M", quantity: "" },
+    { name: "L", quantity: "" },
+];
+
+const initialState = {
+    imageUrl: "",
+    brand: "",
+    title: "",
+    color: "",
+    discountedPrice: "",
+    price: "",
+    discountPersent: "",
+    size: initialSizes,
+    quantity: "",
+    topLavelCategory: "",
+    secondLavelCategory: "",
+    thirdLavelCategory: "",
+    description: "",
+};
+
+const CreateProductForm = () => {
+    const [productData, setProductData] = useState(initialState);
+
+    const dispatch = useDispatch();
+    const jwt = localStorage.getItem("jwt");
+
+    const handleChange = (e) => {
+        const { name, value } = e.target;
+        setProductData((prevState) => ({
+            ...prevState,
+            [name]: value,
+        }));
+    };
+
+    const handleSizeChange = (e, index) => {
+        let { name, value } = e.target;
+        name = name === "size_quantity" ? "quantity" : name;
+
+        const sizes = [...productData.size];
+        sizes[index][name] = value;
+
+        setProductData((prevState) => ({
+            ...prevState,
+            size: sizes,
+        }));
+    };
+
+    const handleSubmit = (e) => {
+        e.preventDefault();
+        dispatch(createProduct({ data: productData, jwt }));
+
+        toast.success("Product created successfully!", {
+            position: "top-center",
+            autoClose: 2000,
+            hideProgressBar: true,
+        });
+
+        setProductData({
+            ...initialState,
+            size: initialSizes.map((size) => ({ ...size, quantity: 0 })),
+        });
+
+        console.log(productData);
+    };
+
+    // Logic to filter third level category based on selected top and second level categories
+    const getThirdLevelCategories = () => {
+        console.log("get third lavel categories ", productData)
+        if (productData.topLavelCategory === "men") {
+            if (productData.secondLavelCategory === "clothings") {
+                return menThirdLavelClothingCategory;
+            } else if (productData.secondLavelCategory === "accessories") {
+                return menThirdLavelAccessoriesCategory;
+            } else if (productData.secondLavelCategory === "brands") {
+                return menThirdLavelBrandsCategory;
+            }
+        } else if (productData.topLavelCategory === "women") {
+            if (productData.secondLavelCategory === "clothings") {
+                return womenThirdLavelClothingCategory;
+            } else if (productData.secondLavelCategory === "accessories") {
+                return womenThirdLavelAccessoriesCategory;
+            } else if (productData.secondLavelCategory === "brands") {
+                return womenThirdLavelBrandsCategory;
+            }
+        } else if (productData.topLavelCategory === "kids") {
+            // Logic for 'kids' category if needed
+        }
+
+        return [];
+    };
+
+    return (
+        <Fragment className="createProductContainer ">
+            <Typography
+                variant="h3"
+                sx={{ textAlign: "center" }}
+                className="py-10 text-center "
+            >
+                Add New Product
+            </Typography>
+            <form
+                onSubmit={handleSubmit}
+                className="createProductContainer min-h-screen"
+            >
+                <Grid container spacing={2}>
+                    <Grid item xs={12}>
+                        <TextField
+                            fullWidth
+                            label="Image URL"
+                            name="imageUrl"
+                            value={productData.imageUrl}
+                            onChange={handleChange}
+                        />
+                    </Grid>
+                    <Grid item xs={12} sm={6}>
+                        <TextField
+                            fullWidth
+                            label="Brand"
+                            name="brand"
+                            value={productData.brand}
+                            onChange={handleChange}
+                        />
+                    </Grid>
+
+                    <Grid item xs={12} sm={6}>
+                        <TextField
+                            fullWidth
+                            label="Title"
+                            name="title"
+                            value={productData.title}
+                            onChange={handleChange}
+                        />
+                    </Grid>
+                    <Grid item xs={12} sm={6}>
+                        <TextField
+                            fullWidth
+                            label="Color"
+                            name="color"
+                            value={productData.color}
+                            onChange={handleChange}
+                        />
+                    </Grid>
+                    <Grid item xs={12} sm={6}>
+                        <TextField
+                            fullWidth
+                            label="Quantity"
+                            name="quantity"
+                            value={productData.quantity}
+                            onChange={handleChange}
+                            type="number"
+                        />
+                    </Grid>
+                    <Grid item xs={12} sm={4}>
+                        <TextField
+                            fullWidth
+                            label="Price"
+                            name="price"
+                            value={productData.price}
+                            onChange={handleChange}
+                            type="number"
+                        />
+                    </Grid>
+                    <Grid item xs={12} sm={4}>
+                        <TextField
+                            fullWidth
+                            label="Discounted Price"
+                            name="discountedPrice"
+                            value={productData.discountedPrice}
+                            onChange={handleChange}
+                            type="number"
+                        />
+                    </Grid>
+
+                    <Grid item xs={12} sm={4}>
+                        <TextField
+                            fullWidth
+                            label="Discount Percentage"
+                            name="discountPersent"
+                            value={productData.discountPersent}
+                            onChange={handleChange}
+                            type="number"
+                        />
+                    </Grid>
+
+                    <Grid item xs={6} sm={4}>
+                        <FormControl fullWidth>
+                            <InputLabel>Top Level Category</InputLabel>
+                            <Select
+                                name="topLavelCategory"
+                                value={productData.topLavelCategory}
+                                onChange={handleChange}
+                                label="Top Level Category"
+                            >
+                                {topLavelCategory.map((category, index) => (
+                                    <MenuItem value={category} key={index}>
+                                        {category}
+                                    </MenuItem>
+                                ))}
+                            </Select>
+                        </FormControl>
+                    </Grid>
+
+                    <Grid item xs={6} sm={4}>
+                        <FormControl fullWidth>
+                            <InputLabel>Second Level Category</InputLabel>
+                            <Select
+                                name="secondLavelCategory"
+                                value={productData.secondLavelCategory}
+                                onChange={handleChange}
+                                label="Second Level Category"
+                            >
+                                {secondLavelCategory.map((category, index) => (
+                                    <MenuItem value={category} key={index}>
+                                        {category}
+                                    </MenuItem>
+                                ))}
+                            </Select>
+                        </FormControl>
+                    </Grid>
+
+                    <Grid item xs={6} sm={4}>
+                        <FormControl fullWidth>
+                            <InputLabel>Third Level Category</InputLabel>
+                            <Select
+                                name="thirdLavelCategory"
+                                value={productData.thirdLavelCategory}
+                                onChange={handleChange}
+                                label="Third Level Category"
+                            >
+                                {getThirdLevelCategories().map(
+                                    (category, index) => (
+                                        <MenuItem value={category} key={index}>
+                                            {category}
+                                        </MenuItem>
+                                    )
+                                )}
+                            </Select>
+                        </FormControl>
+                    </Grid>
+
+                    <Grid item xs={12}>
+                        <TextField
+                            fullWidth
+                            id="outlined-multiline-static"
+                            label="Description"
+                            multiline
+                            name="description"
+                            rows={3}
+                            onChange={handleChange}
+                            value={productData.description}
+                        />
+                    </Grid>
+                    {productData.size.map((size, index) => (
+                        <Grid container item spacing={3} key={index}>
+                            <Grid item xs={12} sm={6}>
+                                <TextField
+                                    label="Size Name"
+                                    name="name"
+                                    value={size.name}
+                                    onChange={(event) =>
+                                        handleSizeChange(event, index)
+                                    }
+                                    required
+                                    fullWidth
+                                />
+                            </Grid>
+                            <Grid item xs={12} sm={6}>
+                                <TextField
+                                    label="Quantity"
+                                    name="size_quantity"
+                                    type="number"
+                                    value={size.quantity}
+                                    onChange={(event) =>
+                                        handleSizeChange(event, index)
+                                    }
+                                    required
+                                    fullWidth
+                                />
+                            </Grid>
+                        </Grid>
+                    ))}
+                    <Grid item xs={12}>
+                        <Button
+                            variant="contained"
+                            sx={{ p: 0.7 }}
+                            color="primary"
+                            size="large"
+                            type="submit"
+                        >
+                            Add New Product
+                        </Button>
+                    </Grid>
+                </Grid>
+            </form>
+
+            {/* Toast container added here */}
+            <ToastContainer />
+        </Fragment>
+    );
+};
+
+export default CreateProductForm;
